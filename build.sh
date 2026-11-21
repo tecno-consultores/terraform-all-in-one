@@ -11,13 +11,8 @@ clear
 CURRENT_DATE=$(date -u +'%Y-%m-%dT%H:%M:%SZ')
 
 docker run --privileged --rm tonistiigi/binfmt --install all
-docker buildx rm container-builder
 docker buildx create --name container-builder --driver docker-container --bootstrap --use
 docker buildx build --builder=container-builder --platform linux/arm64,linux/amd64 --build-arg BUILD_DATE=$CURRENT_DATE --push -t sinfallas/terraform-all-in-one:latest -f Dockerfile .
-docker buildx rm container-builder
-docker system prune -af
-docker builder prune -af
-docker buildx prune -af
 
 echo "finalizado..."
 exit 0
