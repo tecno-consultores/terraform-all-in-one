@@ -1,7 +1,16 @@
 .git
 .gitignore
 Dockerfile
+Dockerfile-base
+docker-bake.hcl
 docker-compose.yml
+build.sh
+build-base.sh
+README.md
+README-base.md
+AUTHORS.md
+changelog
+example-base/
 .idea/
 .buildx-cache/
 .env

@@ -1,0 +1,132 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# Copyright (C) 2026 Jesus Palencia <sinfallas@gmail.com> (Creado en Tecno Consultores)
+
+ARG TOOLS_GO_VERSION=1.27
+
+FROM --platform=$BUILDPLATFORM golang:${TOOLS_GO_VERSION}-trixie AS tools-builder
+
+SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
+
+ARG TARGETOS
+ARG TARGETARCH
+
+ARG TERRAFORM_VERSION="1.17.3"
+ARG TERRAFORM_COMMIT="ae1d170d0a48b0b5f70666c43d6d190c9ca49b55"
+
+ARG TFLINT_VERSION="0.66.0"
+ARG TFLINT_COMMIT="682cb3563394ecef93f0974fc19588ba3a1afcdb"
+
+ARG CONFTEST_VERSION="0.71.1"
+ARG CONFTEST_COMMIT="8f7ac015cb51d81992f2ffbe2b0c1451fd05d1c5"
+
+ARG GO_JOSE_PATCH="v4.1.9"
+ARG KLAUSPOST_COMPRESS_PATCH="v1.21.0"
+ARG X_MOD_PATCH="v0.44.0"
+ARG X_NET_PATCH="v0.65.0"
+ARG X_CRYPTO_PATCH="v0.62.0"
+ARG X_TEXT_PATCH="v0.45.0"
+ARG GRPC_PATCH="v1.86.0"
+
+ENV GOTOOLCHAIN="local" \
+    CGO_ENABLED="0" \
+    GOPATH="/tmp/gopath" \
+    GOCACHE="/tmp/go-build"
+
+RUN target_os="${TARGETOS:-linux}" \
+    && target_arch="${TARGETARCH:-amd64}" \
+    && mkdir -p /out /tmp/gopath /tmp/go-build /tmp/src \
+    && build_patched_go_tool() { \
+         local repo="$1" tag="$2" expected_commit="$3" cmd_pkg="$4" out_bin="$5" extra_ldflags="$6"; \
+         shift 6; \
+         local dir="/tmp/src/${out_bin}"; \
+         rm -rf "${dir}"; \
+         git clone --depth 1 --branch "${tag}" "${repo}" "${dir}" || return 1; \
+         (cd "${dir}" \
+           && actual_commit="$(git rev-parse HEAD)" \
+           && if [[ "${actual_commit}" != "${expected_commit}" ]]; then \
+                printf 'Commit mismatch for %s@%s: got %s expected %s\n' "${out_bin}" "${tag}" "${actual_commit}" "${expected_commit}" >&2; \
+                exit 1; \
+              fi \
+           && for patch in "$@"; do \
+                mod="${patch%@*}"; \
+                if grep -qE "(^|[[:space:]])${mod}[[:space:]]" go.mod; then \
+                  go get "${patch}" || exit 1; \
+                fi; \
+              done \
+           && go mod tidy \
+           && GOOS="${target_os}" GOARCH="${target_arch}" \
+              go build -trimpath -ldflags="-s -w ${extra_ldflags}" -o "/out/${out_bin}" "${cmd_pkg}") || return 1; \
+         rm -rf "${dir}"; \
+       } \
+    && PATCHES=( \
+         "github.com/go-jose/go-jose/v4@${GO_JOSE_PATCH}" \
+         "github.com/klauspost/compress@${KLAUSPOST_COMPRESS_PATCH}" \
+         "golang.org/x/mod@${X_MOD_PATCH}" \
+         "golang.org/x/net@${X_NET_PATCH}" \
+         "golang.org/x/crypto@${X_CRYPTO_PATCH}" \
+         "golang.org/x/text@${X_TEXT_PATCH}" \
+         "google.golang.org/grpc@${GRPC_PATCH}" \
+       ) \
+    && build_patched_go_tool "https://github.com/hashicorp/terraform.git" "v${TERRAFORM_VERSION}" "${TERRAFORM_COMMIT}" \
+         "." "terraform" "-X github.com/hashicorp/terraform/version.dev=no" "${PATCHES[@]}" \
+    && build_patched_go_tool "https://github.com/terraform-linters/tflint.git" "v${TFLINT_VERSION}" "${TFLINT_COMMIT}" \
+         "." "tflint" "" "${PATCHES[@]}" \
+    && build_patched_go_tool "https://github.com/open-policy-agent/conftest.git" "v${CONFTEST_VERSION}" "${CONFTEST_COMMIT}" \
+         "." "conftest" "-X github.com/open-policy-agent/conftest/internal/version.Version=${CONFTEST_VERSION}" "${PATCHES[@]}" \
+    && for bin in terraform tflint conftest; do \
+         test -x "/out/${bin}" || exit 1; \
+         go version -m "/out/${bin}" | grep -qE "GOARCH=${target_arch}$" || exit 1; \
+       done \
+    && chmod 0755 /out/* \
+    && rm -rf /tmp/gopath /tmp/go-build /tmp/src /root/.cache
+
+FROM debian:trixie-slim
+
+ARG TERRAFORM_VERSION="1.17.3"
+
+SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
+
+ENV HOME="/tmp" \
+    TZ="UTC" \
+    TF_IN_AUTOMATION="1" \
+    CHECKPOINT_DISABLE="1" \
+    TFLINT_PLUGIN_DIR="/tflint/plugins"
+
+WORKDIR /workspace
+
+RUN DEBIAN_FRONTEND=noninteractive apt-get update -qq \
+    && DEBIAN_FRONTEND=noninteractive apt-get -y dist-upgrade \
+    && DEBIAN_FRONTEND=noninteractive apt-get -y install --no-install-recommends --no-install-suggests \
+        bash ca-certificates git jq tzdata \
+    && apt-get clean \
+    && DEBIAN_FRONTEND=noninteractive apt-get -y autoremove --purge \
+    && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/* /root/.cache /tmp/*
+
+COPY --from=tools-builder --chmod=0755 /out/ /usr/local/bin/
+
+RUN terraform version >/dev/null \
+    && tflint --version >/dev/null \
+    && conftest --version >/dev/null \
+    && groupadd -g 10001 appgroup \
+    && useradd -u 10001 -g appgroup -m -d /home/appuser -s /usr/sbin/nologin appuser \
+    && mkdir -p /workspace /terraform/plugin-cache /etc/terraform /tflint/plugins /home/appuser \
+    && chmod -R a+rX /usr/local/bin /terraform /etc/terraform /tflint \
+    && chown -R 10001:10001 /workspace /terraform /etc/terraform /tflint /home/appuser \
+    && rm -rf /root/.cache \
+    && find /tmp -mindepth 1 -delete
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+    CMD terraform version >/dev/null && tflint --version >/dev/null && conftest --version >/dev/null || exit 1
+
+ARG BUILD_DATE=""
+LABEL org.opencontainers.image.authors="Jesus Palencia <sinfallas@gmail.com> (Creado en Tecno Consultores)" \
+      org.opencontainers.image.title="sinfallas/base-terraform" \
+      org.opencontainers.image.description="Hardened non-root multi-arch Terraform ${TERRAFORM_VERSION} QA-11X runner with tflint and OPA conftest" \
+      org.opencontainers.image.source="https://github.com/tecno-consultores/terraform-all-in-one" \
+      org.opencontainers.image.url="https://hub.docker.com/r/sinfallas/base-terraform" \
+      org.opencontainers.image.licenses="GPL-2.0-only AND BUSL-1.1" \
+      org.opencontainers.image.version="${TERRAFORM_VERSION}" \
+      org.opencontainers.image.created="${BUILD_DATE}"
+
+USER 10001:10001
+CMD ["/bin/bash"]

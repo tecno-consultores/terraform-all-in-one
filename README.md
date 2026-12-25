@@ -7,6 +7,8 @@ An Ubuntu-based Docker image designed for DevOps, CI/CD, and Infrastructure as C
 
 Additionally, the image includes a local cache of the AWS provider for Terraform, significantly speeding up project initialization.
 
+> **Looking for the lightweight, non-root (`10001:10001`), multi-arch QA-11X Rule Zero image (`terraform`, `tflint`, `conftest`)?** See [`sinfallas/base-terraform`](README-base.md) (`Dockerfile-base`).
+
 ---
 
 ## 🛠️ Included Tools & Packages
