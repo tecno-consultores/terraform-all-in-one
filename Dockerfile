@@ -2,7 +2,7 @@ FROM ubuntu:26.04
 LABEL org.opencontainers.image.authors="Jesus Palencia <sinfallas@gmail.com> (Creado en Tecno Consultores)"
 ENV DEBIAN_FRONTEND=noninteractive
 WORKDIR /app
-RUN apt update && apt -y dist-upgrade && apt -y install --no-install-recommends --no-install-suggests less groff ansible jq ca-certificates gnupg software-properties-common tzdata git tar zip unzip s3fs ssh sshpass sshfs samba-client swaks nano wget curl rsync expect iputils-ping python3-pip && apt clean && apt -y autoremove && rm -rf /var/lib/{apt,dpkg,cache,log} && rm -rf /var/cache/* && rm -rf /var/log/apt/* && rm -rf /tmp/*
+RUN apt update && apt -y dist-upgrade && apt -y install --no-install-recommends --no-install-suggests less groff ansible jq ca-certificates gnupg software-properties-common tzdata git tar zip unzip s3fs ssh sshpass sshfs samba-client swaks nano wget curl rsync expect iputils-ping python3-pip && apt clean && apt -y autoremove && rm -rf /usr/bin/pebble /var/lib/pebble /var/lib/{apt,dpkg,cache,log} && rm -rf /var/cache/* && rm -rf /var/log/apt/* && rm -rf /tmp/*
 # awscli install
 RUN curl "https://awscli.amazonaws.com/awscli-exe-linux-$(uname -m).zip" -o "/root/awscliv2.zip" && unzip /root/awscliv2.zip -d /root && /root/aws/install && rm -f /root/awscliv2.zip && rm -rf /root/aws
 # terraform repo
@@ -23,7 +23,7 @@ RUN echo 'provider_installation { \n\
   } \n\
 }' > ~/.terraformrc
 COPY init-aws.tf /tmp/tf-init/main.tf
-RUN cd /tmp/tf-init && terraform providers mirror /usr/local/share/terraform/plugins && cd /app && rm -rf /tmp/tf-init
+RUN cd /tmp/tf-init && (for attempt in 1 2 3; do terraform providers mirror /usr/local/share/terraform/plugins && break; [ "$attempt" -lt 3 ] && sleep 5 || exit 1; done) && cd /app && rm -rf /tmp/tf-init
 # semaphore install
 RUN ARCH=$(dpkg --print-architecture) && LATEST_VERSION=$(curl -s https://api.github.com/repos/semaphoreui/semaphore/releases/latest | jq -r .tag_name | sed 's/^v//') && wget --tries=20 --waitretry=5 --read-timeout=45 -P /tmp "https://github.com/semaphoreui/semaphore/releases/download/v${LATEST_VERSION}/semaphore_${LATEST_VERSION}_linux_${ARCH}.deb" && apt -y install "/tmp/semaphore_${LATEST_VERSION}_linux_${ARCH}.deb" && rm -f "/tmp/semaphore_${LATEST_VERSION}_linux_${ARCH}.deb" && apt clean && apt -y autoremove && rm -rf /var/lib/{apt,dpkg,cache,log} && rm -rf /var/cache/* && rm -rf /var/log/apt/* && rm -rf /tmp/*
 # misc
