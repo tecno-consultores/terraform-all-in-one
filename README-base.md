@@ -4,7 +4,7 @@
 [![Multi-Arch base-terraform](https://img.shields.io/badge/arch-linux%2Famd64%20%7C%20linux%2Farm64-informational)](https://hub.docker.com/r/sinfallas/base-terraform)
 [![Non-Root 10001](https://img.shields.io/badge/user-10001%3A10001%20non--root-brightgreen)](https://github.com/tecno-consultores/terraform-all-in-one/blob/main/Dockerfile-base)
 [![QA-11X Rule Zero](https://img.shields.io/badge/QA--11X-Offline--Ready%20%7C%20Read--Only-0db7ed)](https://github.com/tecno-consultores/qa-11x)
-[![License: GPL-2.0-only / BUSL-1.1](https://img.shields.io/badge/License-GPL--2.0--only%20%2F%20BUSL--1.1-blue.svg)](https://github.com/tecno-consultores/terraform-all-in-one/blob/main/LICENSE)
+[![License: MIT / BUSL-1.1](https://img.shields.io/badge/License-MIT%20%2F%20BUSL--1.1-blue.svg)](https://github.com/tecno-consultores/terraform-all-in-one/blob/main/LICENSE)
 
 ## Overview
 
@@ -73,4 +73,5 @@ docker run --rm --restart=no --network none --read-only \
 ## Source Code, Author, and License
 
 * **GitHub Repository:** [tecno-consultores/terraform-all-in-one](https://github.com/tecno-consultores/terraform-all-in-one)
-* **License:** GPL-2.0-only (Dockerfile/scripts; bundled Terraform CLI is licensed under `BUSL-1.1`) — Copyright (C) 2026 Jesus Palencia (Creado en Tecno Consultores)
+* **License:** [MIT License (`MIT`)](https://github.com/tecno-consultores/terraform-all-in-one/blob/main/LICENSE) (Dockerfile/scripts/examples; OCI image label `MIT AND BUSL-1.1`) — Copyright (C) 2026 Jesus Palencia (Creado en Tecno Consultores)
+* **Third-Party Image Software & `BUSL-1.1` Notice:** Bundled `tflint` (`MPL-2.0`) and `conftest` (`Apache-2.0`) retain their open-source licenses. **HashiCorp Terraform (`BUSL-1.1`) Notice:** The bundled Terraform binary (with its HashiCorp license preserved at `/usr/share/licenses/terraform/LICENSE`) is governed by the Business Source License 1.1 (`BUSL-1.1`), which permits internal/production use but prohibits offering it to third parties as a paid competitive offering (e.g., managed/hosted SaaS competing with HCP Terraform). For a 100% OSI open-source alternative without `BUSL-1.1` restrictions, use [`sinfallas/base-opentofu`](https://hub.docker.com/r/sinfallas/base-opentofu) (`MPL-2.0`).

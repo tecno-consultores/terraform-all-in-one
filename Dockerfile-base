@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: MIT
 # Copyright (C) 2026 Jesus Palencia <sinfallas@gmail.com> (Creado en Tecno Consultores)
 
 ARG TOOLS_GO_VERSION=1.27
@@ -34,7 +34,7 @@ ENV GOTOOLCHAIN="local" \
 
 RUN target_os="${TARGETOS:-linux}" \
     && target_arch="${TARGETARCH:-amd64}" \
-    && mkdir -p /out /tmp/gopath /tmp/go-build /tmp/src \
+    && mkdir -p /out /out-licenses/terraform /tmp/gopath /tmp/go-build /tmp/src \
     && build_patched_go_tool() { \
          local repo="$1" tag="$2" expected_commit="$3" cmd_pkg="$4" out_bin="$5" extra_ldflags="$6"; \
          shift 6; \
@@ -55,7 +55,10 @@ RUN target_os="${TARGETOS:-linux}" \
               done \
            && go mod tidy \
            && GOOS="${target_os}" GOARCH="${target_arch}" \
-              go build -trimpath -ldflags="-s -w ${extra_ldflags}" -o "/out/${out_bin}" "${cmd_pkg}") || return 1; \
+              go build -trimpath -ldflags="-s -w ${extra_ldflags}" -o "/out/${out_bin}" "${cmd_pkg}" \
+           && if [[ "${out_bin}" == "terraform" && -f "${dir}/LICENSE" ]]; then \
+                install -m 0644 "${dir}/LICENSE" /out-licenses/terraform/LICENSE; \
+              fi) || return 1; \
          rm -rf "${dir}"; \
        } \
     && PATCHES=( \
@@ -77,6 +80,7 @@ RUN target_os="${TARGETOS:-linux}" \
          test -x "/out/${bin}" || exit 1; \
          go version -m "/out/${bin}" | grep -qE "GOARCH=${target_arch}$" || exit 1; \
        done \
+    && test -s /out-licenses/terraform/LICENSE \
     && chmod 0755 /out/* \
     && rm -rf /tmp/gopath /tmp/go-build /tmp/src /root/.cache
 
@@ -103,6 +107,7 @@ RUN DEBIAN_FRONTEND=noninteractive apt-get update -qq \
     && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/* /root/.cache /tmp/*
 
 COPY --from=tools-builder --chmod=0755 /out/ /usr/local/bin/
+COPY --from=tools-builder --chmod=0644 /out-licenses/terraform/LICENSE /usr/share/licenses/terraform/LICENSE
 
 RUN terraform version >/dev/null \
     && tflint --version >/dev/null \
@@ -110,7 +115,7 @@ RUN terraform version >/dev/null \
     && groupadd -g 10001 appgroup \
     && useradd -u 10001 -g appgroup -m -d /home/appuser -s /usr/sbin/nologin appuser \
     && mkdir -p /workspace /terraform/plugin-cache /etc/terraform /tflint/plugins /home/appuser \
-    && chmod -R a+rX /usr/local/bin /terraform /etc/terraform /tflint \
+    && chmod -R a+rX /usr/local/bin /usr/share/licenses/terraform /terraform /etc/terraform /tflint \
     && chown -R 10001:10001 /workspace /terraform /etc/terraform /tflint /home/appuser \
     && rm -rf /root/.cache \
     && find /tmp -mindepth 1 -delete
@@ -124,7 +129,7 @@ LABEL org.opencontainers.image.authors="Jesus Palencia <sinfallas@gmail.com> (Cr
       org.opencontainers.image.description="Hardened non-root multi-arch Terraform ${TERRAFORM_VERSION} QA-11X runner with tflint and OPA conftest" \
       org.opencontainers.image.source="https://github.com/tecno-consultores/terraform-all-in-one" \
       org.opencontainers.image.url="https://hub.docker.com/r/sinfallas/base-terraform" \
-      org.opencontainers.image.licenses="GPL-2.0-only AND BUSL-1.1" \
+      org.opencontainers.image.licenses="MIT AND BUSL-1.1" \
       org.opencontainers.image.version="${TERRAFORM_VERSION}" \
       org.opencontainers.image.created="${BUILD_DATE}"
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Made by Sinfallas <sinfallas@gmail.com>
-# Licence: GPL-2.0-only
+# SPDX-License-Identifier: MIT
+# License: MIT
 # Unified orchestrator for the Terraform image family:
 #   1) sinfallas/base-terraform       (multi-arch :1.17, :stable, :latest via build-base.sh)
 #   2) sinfallas/terraform-all-in-one (multi-arch :latest via docker-bake.hcl release-allinone)

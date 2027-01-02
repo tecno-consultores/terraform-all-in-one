@@ -4,6 +4,13 @@ All notable changes to `sinfallas/terraform-all-in-one` and `sinfallas/base-terr
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1] - 2027-01-02
+
+### Changed
+- Relicensed repository definitions, `Dockerfile`, `Dockerfile-base`, `build*.sh`, `entrypoint.sh`, `configuraraws`, `README*.md`, and `DOCKERHUB*.md` from `GPL-2.0-only` to `MIT`, setting explicit OCI metadata `org.opencontainers.image.licenses="MIT AND BUSL-1.1"` on both images.
+- Preserved HashiCorp Terraform's upstream `LICENSE` file inside `sinfallas/base-terraform` at `/usr/share/licenses/terraform/LICENSE`.
+- Added explicit **Third-Party Image Software & `BUSL-1.1` Warning** (including paid competitive/SaaS offering restrictions when pairing SemaphoreUI with Terraform, and pointing to `sinfallas/opentofu-all-in-one` / `sinfallas/base-opentofu` for `MPL-2.0` open-source IaC).
+
 ## [1.0.0] - 2026-12-31
 
 ### Added

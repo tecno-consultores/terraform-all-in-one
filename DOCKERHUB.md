@@ -2,7 +2,7 @@
 
 [![Docker Pulls](https://img.shields.io/docker/pulls/sinfallas/terraform-all-in-one?style=flat&logo=docker&color=blue)](https://hub.docker.com/r/sinfallas/terraform-all-in-one)
 [![Multi-Arch](https://img.shields.io/badge/Arch-linux%2Famd64%20%7C%20linux%2Farm64-informational)](https://hub.docker.com/r/sinfallas/terraform-all-in-one)
-[![License: GPL-2.0-only](https://img.shields.io/badge/License-GPL--2.0--only-blue.svg)](https://github.com/tecno-consultores/terraform-all-in-one/blob/main/LICENSE)
+[![License: MIT / BUSL-1.1](https://img.shields.io/badge/License-MIT%20%2F%20BUSL--1.1-blue.svg)](https://github.com/tecno-consultores/terraform-all-in-one/blob/main/LICENSE)
 [![Docs](https://img.shields.io/badge/Docs-EN%20%7C%20ES-0db7ed)](https://docs-11x.tecnoconsultores.net/qa-11x/docker-images/)
 
 An all-in-one Ubuntu `26.04` DevOps & Infrastructure-as-Code container combining **Terraform**, **AWS CLI v2**, **Google Cloud CLI**, **Ansible**, a pre-cached Terraform AWS provider, and the **SemaphoreUI** web interface (port `3000`) — ready to run either as a persistent **SemaphoreUI automation server** or as an on-demand **CLI toolbox**.
@@ -75,4 +75,4 @@ docker run --rm -it \
 
 - **Full Standalone Guide & Image Comparison:** [English](https://docs-11x.tecnoconsultores.net/qa-11x/docker-images/) · [Español](https://docs-11x.tecnoconsultores.net/es/qa-11x/docker-images/)
 - **Source Code, `docker-compose.yml` & Issues:** [github.com/tecno-consultores/terraform-all-in-one](https://github.com/tecno-consultores/terraform-all-in-one)
-- **License:** [GPL-2.0-only](https://github.com/tecno-consultores/terraform-all-in-one/blob/main/LICENSE) — Copyright (C) 2026 Jesus Palencia (Tecno Consultores)
+- **License:** [MIT](https://github.com/tecno-consultores/terraform-all-in-one/blob/main/LICENSE) (`MIT AND BUSL-1.1`) — Copyright (C) 2026 Jesus Palencia (Tecno Consultores). Bundled tools (`SemaphoreUI` MIT, `awscli`/`google-cloud-cli` Apache-2.0, `Ansible` GPL-3.0+, `hashicorp/aws` MPL-2.0) retain their upstream licenses. **Terraform `BUSL-1.1` Warning:** Internal use is allowed, but offering SemaphoreUI + Terraform to third parties as a paid competitive/hosted service violates HashiCorp `BUSL-1.1`. Prefer [`sinfallas/opentofu-all-in-one`](https://hub.docker.com/r/sinfallas/opentofu-all-in-one) (`MPL-2.0`) for unrestricted OSI licensing.

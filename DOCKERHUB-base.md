@@ -3,7 +3,7 @@
 [![Docker Pulls](https://img.shields.io/docker/pulls/sinfallas/base-terraform?style=flat&logo=docker&color=0db7ed)](https://hub.docker.com/r/sinfallas/base-terraform)
 [![Multi-Arch](https://img.shields.io/badge/Arch-linux%2Famd64%20%7C%20linux%2Farm64-informational)](https://hub.docker.com/r/sinfallas/base-terraform)
 [![Non-Root](https://img.shields.io/badge/User-10001%3A10001%20non--root-brightgreen)](https://hub.docker.com/r/sinfallas/base-terraform)
-[![License: GPL-2.0-only / BUSL-1.1](https://img.shields.io/badge/License-GPL--2.0--only%20%2F%20BUSL--1.1-blue.svg)](https://github.com/tecno-consultores/terraform-all-in-one/blob/main/LICENSE)
+[![License: MIT / BUSL-1.1](https://img.shields.io/badge/License-MIT%20%2F%20BUSL--1.1-blue.svg)](https://github.com/tecno-consultores/terraform-all-in-one/blob/main/LICENSE)
 [![Docs](https://img.shields.io/badge/Docs-EN%20%7C%20ES-0db7ed)](https://docs-11x.tecnoconsultores.net/qa-11x/docker-images/)
 
 A minimal, non-root, multi-architecture **Terraform IaC verification** container image (`debian:trixie-slim`) preloaded with **`terraform`**, **`tflint`**, and OPA/Rego **`conftest`** — built from commit-pinned Go 1.27 sources with zero cloud credentials, zero background daemons, and zero host installs.
@@ -68,4 +68,4 @@ docker run --rm --restart=no --network none --read-only \
 - **Full Standalone Guide & CI/CD Recipes:** [English](https://docs-11x.tecnoconsultores.net/qa-11x/docker-images/) · [Español](https://docs-11x.tecnoconsultores.net/es/qa-11x/docker-images/)
 - **Docker Troubleshooting (UID/GID, caches & read-only tips):** [docs-11x.tecnoconsultores.net/qa-11x/docker-troubleshooting/](https://docs-11x.tecnoconsultores.net/qa-11x/docker-troubleshooting/)
 - **Source Code & `Dockerfile-base`:** [github.com/tecno-consultores/terraform-all-in-one](https://github.com/tecno-consultores/terraform-all-in-one)
-- **License:** [GPL-2.0-only](https://github.com/tecno-consultores/terraform-all-in-one/blob/main/LICENSE) (Dockerfile/scripts; bundled Terraform CLI is `BUSL-1.1`) — Copyright (C) 2026 Jesus Palencia (Tecno Consultores)
+- **License:** [MIT](https://github.com/tecno-consultores/terraform-all-in-one/blob/main/LICENSE) (`MIT AND BUSL-1.1`) — Copyright (C) 2026 Jesus Palencia (Tecno Consultores). Bundled `tflint` (`MPL-2.0`) and `conftest` (`Apache-2.0`) are open source. **Terraform `BUSL-1.1` Notice:** Bundled Terraform CLI (license at `/usr/share/licenses/terraform/LICENSE`) prohibits paid competitive/SaaS offerings under HashiCorp's Additional Use Grant; for 100% OSI open-source IaC, use [`sinfallas/base-opentofu`](https://hub.docker.com/r/sinfallas/base-opentofu) (`MPL-2.0`).

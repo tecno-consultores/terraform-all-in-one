@@ -1,5 +1,12 @@
+# SPDX-License-Identifier: MIT
+# Copyright (C) 2026 Jesus Palencia <sinfallas@gmail.com> (Creado en Tecno Consultores)
+
 FROM ubuntu:26.04
-LABEL org.opencontainers.image.authors="Jesus Palencia <sinfallas@gmail.com> (Creado en Tecno Consultores)"
+LABEL org.opencontainers.image.authors="Jesus Palencia <sinfallas@gmail.com> (Creado en Tecno Consultores)" \
+      org.opencontainers.image.title="sinfallas/terraform-all-in-one" \
+      org.opencontainers.image.source="https://github.com/tecno-consultores/terraform-all-in-one" \
+      org.opencontainers.image.url="https://hub.docker.com/r/sinfallas/terraform-all-in-one" \
+      org.opencontainers.image.licenses="MIT AND BUSL-1.1"
 ENV DEBIAN_FRONTEND=noninteractive
 WORKDIR /app
 RUN apt update && apt -y dist-upgrade && apt -y install --no-install-recommends --no-install-suggests less groff ansible jq ca-certificates gnupg software-properties-common tzdata git tar zip unzip s3fs ssh sshpass sshfs samba-client swaks nano wget curl rsync expect iputils-ping python3-pip && apt clean && apt -y autoremove && rm -rf /usr/bin/pebble /var/lib/pebble /var/lib/{apt,dpkg,cache,log} && rm -rf /var/cache/* && rm -rf /var/log/apt/* && rm -rf /tmp/*
