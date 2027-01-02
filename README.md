@@ -65,6 +65,7 @@ To save time and bandwidth, the container is pre-configured with the AWS provide
 
 * **Created by:** [Tecno Consultores 2023](https://www.tecnoconsultores.net/)
 * **Maintainer:** Jesús Palencia (sinfallas@gmail.com)
+* **Governance & Security:** [GOVERNANCE.md](GOVERNANCE.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md)
 * **License:** [MIT License (`MIT`)](https://github.com/tecno-consultores/terraform-all-in-one/blob/main/LICENSE) (Dockerfile/scripts; OCI image label `MIT AND BUSL-1.1`)
 * **Third-Party Image Software & `BUSL-1.1` Warning:** Bundled tools (`SemaphoreUI` `MIT`, `hashicorp/aws` provider `MPL-2.0`, `AWS CLI`/`Google Cloud CLI` `Apache-2.0` + cloud ToS, `Ansible` `GPL-3.0-or-later`, `s3fs` `GPL-2.0-or-later`) retain their upstream licenses. **HashiCorp Terraform (`BUSL-1.1`) Warning:** Terraform `>= 1.6` is licensed under `BUSL-1.1`. Internal deployment of this container with SemaphoreUI is permitted, but **offering this container (SemaphoreUI + Terraform) to third parties as a paid hosted/managed SaaS or competitive offering violates HashiCorp's `BUSL-1.1` Additional Use Grant**. For unrestricted OSI open-source IaC orchestration, use [`sinfallas/opentofu-all-in-one`](https://hub.docker.com/r/sinfallas/opentofu-all-in-one) (`MPL-2.0`).
 * **Docker Hub:** [sinfallas/terraform-all-in-one](https://hub.docker.com/r/sinfallas/terraform-all-in-one)

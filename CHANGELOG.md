@@ -4,6 +4,12 @@ All notable changes to `sinfallas/terraform-all-in-one` and `sinfallas/base-terr
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.2] - 2027-01-02
+
+### Added
+- Added repository governance and security documentation: `GOVERNANCE.md`, `CONTRIBUTING.md`, and `SECURITY.md`, explicitly documenting the `MIT AND BUSL-1.1` licensing policy, third-party notices, `Rule Zero` hardening baseline, and GitHub Security Advisories workflow.
+- Linked governance and security policies across `README*.md` and `DOCKERHUB-base.md, DOCKERHUB.md`.
+
 ## [1.0.1] - 2027-01-02
 
 ### Changed
